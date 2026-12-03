@@ -144,7 +144,7 @@ function school(id,v,lv,req=1){const L=lv?CFG.schools[lv]||[]:null,all=L||[...(C
   const og=L?grp(L,''):LV.map(l=>grp(CFG.schools[l]||[],l+'・')).join('');
   return `<label class="f">學校 ${req?'<em>必填</em>':''}<select data-k="${id}" data-school><option value="">請選擇</option>${og}<option value="__" ${other?'selected':''}>其他（自行輸入）</option></select></label>${other||v===' '?`<label class="f">學校名稱<input data-k="${id}" value="${esc(v.trim())}"></label>`:''}`}
 const inp=(k,l,v,a='',r=1)=>`<label class="f">${l} ${r?'<em>必填</em>':''}<input data-k="${k}" value="${esc(v)}" ${a}></label>`;
-function authorsHtml(au,lv,self){return au.map((a,i)=>`<div class="author"><header><span>${i?'共同作者 '+i:'第一作者'}</span>${i?`<button type="button" class="link" data-rm="${i}">移除</button>`:''}</header><div class="g">${inp(`authors.${i}.name`,'姓名',a.name,self&&!i?'readonly':'')}${school(`authors.${i}.school`,a.school,lv)}${inp(`authors.${i}.title`,'職稱',a.title,'',0)}${inp(`authors.${i}.email`,'電子郵件（想收到通知才填）',a.email,'type="email"',0)}</div></div>`).join('')+`<button type="button" class="btn sec sm" data-add>新增共同作者</button>`}
+function authorsHtml(au,lv,self){return au.map((a,i)=>`<div class="author"><header><span>${i?'共同作者 '+i:'第一作者'}</span>${i?`<button type="button" class="link" data-rm="${i}">移除</button>`:''}</header><div class="g">${inp(`authors.${i}.name`,'姓名',a.name,self&&!i?'readonly':'')}${school(`authors.${i}.school`,a.school,lv)}${inp(`authors.${i}.title`,'職稱',a.title,'',0)}${inp(`authors.${i}.email`,'電子郵件（想收到通知才填）',a.email,'type="email"',0)}</div></div>`).join('')+(au.length<2?`<button type="button" class="btn sec sm" data-add>新增共同作者</button>`:'')+`<p style="margin:8px 0 0;font-size:15px">每份試題命題作者最多 2 人。</p>`}
 function side(){return `<aside><h2>本次上傳清單</h2>${LIST.length?`<ol>${LIST.map(x=>`<li><span class="st ${x.done?'ok':'bad'}">${x.done?'已完成':'未完成'}</span><b>${esc(x.id)}</b><br>${esc(x.group)}　${esc(x.author)}<br>${esc(x.title)}${!x.done&&(!CUR.made||CUR.made.id!==x.id)?`<br><button class="link" data-resume="${esc(x.id)}">繼續上傳</button>`:''}</li>`).join('')}</ol>${LIST.some(x=>x.done&&!x.mailed)?'<button class="btn sm" data-allsent>全部送完，寄確認信</button>':''}`:'<p>送出後會列在這裡。</p>'}</aside>`}
 function submit(){
   if(CFG.state!=='收件中'){$('#app').innerHTML=`<div class="page"><div class="wrap"><h1>${CFG.state==='已截止'?'收件已截止':'尚未開放投稿'}</h1><p>${CFG.offline?'目前無法連線，請稍後重新整理。':'收件截止：'+esc(CFG.deadline)}</p></div></div>`;return}
@@ -239,7 +239,7 @@ function markOk(box,n){$('small',box).innerHTML='<span class="ok">已存入雲�
 addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.g){const[l,x]=d.g.split('|');if(!CUR.made){CUR.work.level=l;CUR.work.domain=x;save()}location.hash='#/submit'}
   const A=EDIT||CUR,draw=()=>EDIT?fixList():submit();
-  if(d.add!==undefined){if(A.authors.length<10)A.authors.push({});save();draw()}
+  if(d.add!==undefined){if(A.authors.length<2)A.authors.push({});save();draw()}
   if(d.rm){A.authors.splice(+d.rm,1);save();draw()}
   if(d.next!==undefined){CUR=blank();save();submit();scrollTo(0,0)}
   if(d.resume){const x=LIST.find(y=>y.id===d.resume);if(x&&!busy){CUR=x.cur;save();submit()}}
